@@ -1,0 +1,29 @@
+# Python 3.12, Windows + NVIDIA GPU.
+# Install with:  .venv\Scripts\python.exe -m pip install -r requirements.txt
+
+--extra-index-url https://download.pytorch.org/whl/cu124
+torch==2.6.0+cu124
+torchvision==0.21.0+cu124
+
+# Web app (backend/)
+fastapi==0.168.0
+uvicorn==0.56.0
+python-multipart==0.0.34
+pydantic==2.14.4
+SQLAlchemy==2.1.10
+requests==2.34.2
+pillow==13.0.0
+
+# GPU worker (gpu_worker/)
+diffusers==0.43.0
+transformers==5.27.1
+accelerate==1.16.0
+huggingface_hub==2.7.0
+safetensors==0.8.0
+rembg==2.0.92
+onnxruntime==1.32.0
+opencv-python==5.1.0.95
+numpy==2.5.4
+scipy==1.18.1
+einops==0.8.2
+tqdm==4.70.1

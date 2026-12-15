@@ -1,0 +1,47 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Private data: database and photos
+*.db
+*.db-*
+*.sqlite*
+backend/storage/**
+!backend/storage/*/
+!backend/storage/*/.gitkeep
+
+# Model weights and caches
+.cache/
+*.safetensors
+*.onnx
+*.pth
+*.pt
+*.pkl
+*.ckpt
+*.bin
+
+# CatVTON sample photos (not used by the app)
+gpu_worker/CatVTON/resource/demo/
+
+# Remote GPU version
+remote_worker/
+*.ipynb
+.ipynb_checkpoints/
+
+# Documentation with personal measurements
+*.docx
+
+# Logs, archives, secrets, editor and system files
+logs/
+*.log
+*.zip
+*.7z
+*.rar
+.env
+.env.*
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

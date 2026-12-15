@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add to Wardrobe</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='10' fill='%23d6528f'/><path d='M16 9.5a2.5 2.5 0 1 1 2.4 3.2c-1.4.1-2.4.8-2.4 2v.6l9 5.6c1.3.8.7 2.6-.8 2.6H7.800c-1.500 0-2.100-1.800-.8-2.600l9-5.600' fill='none' stroke='white' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M13.500 9.500a2.500 2.500 0 1 1 3.200 2.400c-.5.2-.7.6-.7 1.200v1.700l9.500 5.900c1.300.8.7 2.800-.8 2.800H7.300c-1.500 0-2.100-2-.8-2.800L16 14.800"/></svg>
+      <h1>Add to Wardrobe</h1>
+    </div>
+    <div id="workerStatus" class="status-pill" data-state="loading" role="status">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="workerStatusText">Checking the GPU…</span>
+    </div>
+    <button id="changePhotoBtn" class="btn">Add my photo</button>
+  </header>
+
+  <main class="studio">
+    <!-- WARDROBE -->
+    <section class="panel closet" aria-labelledby="closetTitle">
+      <div class="panel-head">
+        <h2 id="closetTitle">My wardrobe</h2>
+        <button id="addGarmentBtn" class="btn btn-primary btn-sm">Add clothes</button>
+      </div>
+      <div class="closet-tools">
+        <input id="searchBox" type="search" placeholder="Search by name or brand" aria-label="Search my wardrobe" />
+        <div class="tabs" id="categoryTabs" role="group" aria-label="Show">
+          <button data-filter="all" aria-pressed="true">All</button>
+          <button data-filter="upper" aria-pressed="false">Tops</button>
+          <button data-filter="lower" aria-pressed="false">Bottoms</button>
+          <button data-filter="overall" aria-pressed="false">Full</button>
+        </div>
+      </div>
+      <div id="wardrobeGrid" class="garment-grid"></div>
+    </section>
+
+    <!-- FITTING ROOM -->
+    <section class="stage" id="avatarStage" aria-label="Fitting room">
+      <div class="stage-head">
+        <span id="avatarMetaBadge" class="chip">No photo yet</span>
+        <div class="backdrops" id="bgPicker" role="group" aria-label="Studio background">
+          <button class="bg-chip" data-preset="room-pink" aria-label="Baby pink boutique" title="Baby pink boutique"></button>
+          <button class="bg-chip" data-preset="room-cream" aria-label="Cosy cream room" title="Cosy cream room"></button>
+          <button class="bg-chip" data-preset="room-sky" aria-label="Pastel sky" title="Pastel sky"></button>
+          <button class="bg-chip" data-preset="room-dark" aria-label="Velvet berry" title="Velvet berry"></button>
+          <label class="hue" title="Pick any colour">
+            <input type="color" id="customBgPicker" value="#ffd6e8" aria-label="Custom background colour" />
+          </label>
+        </div>
+      </div>
+
+      <div class="viewport">
+        <div class="rug" aria-hidden="true"></div>
+        <div id="lookFrame" class="look-frame hidden">
+          <img id="beforeImage" class="before" alt="Your original photo" draggable="false" />
+          <img id="mainStageImage" class="after" alt="Your photo" draggable="false" />
+          <div id="compareLine" class="compare-line" aria-hidden="true"></div>
+          <span id="beforeTag" class="before-tag" aria-hidden="true">Before</span>
+        </div>
+
+        <div id="emptyAvatarPrompt" class="empty-prompt hidden">
+          <h3>Start with your photo</h3>
+          <p>One full-body photo, facing the camera. The background is removed for you, and you only do this once.</p>
+          <button id="emptyUploadBtn" class="btn btn-primary">Choose a photo</button>
+        </div>
+
+        <div id="loadingCard" class="loading-card hidden" role="status">
+          <div class="loading-top">
+            <strong id="loadingTitle"></strong>
+            <span id="loadingPercent"></span>
+          </div>
+          <div class="bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Try-on progress"><span></span></div>
+          <p id="loadingText"></p>
+        </div>
+      </div>
+
+      <div id="lookTools" class="look-tools hidden">
+        <div class="compare" role="group" aria-label="Compare with your original photo">
+          <button id="afterBtn" aria-pressed="true">After</button>
+          <input type="range" id="compareSlider" min="0" max="100" value="0" aria-label="Slide between after and before" />
+          <button id="beforeBtn" aria-pressed="false">Before</button>
+        </div>
+        <button id="retryBtn" class="btn btn-sm" title="Make this look again, slightly differently">Another take</button>
+        <a id="downloadBtn" class="btn btn-sm" download="my-look.png">Download</a>
+      </div>
+
+      <div class="dock" aria-label="Active outfit">
+        <div id="dockSlots" class="dock-slots"></div>
+        <div class="dock-actions">
+          <button id="resetBtn" class="btn btn-sm">Clear all</button>
+          <button id="saveLookBtn" class="btn btn-primary btn-sm">Save look</button>
+        </div>
+      </div>
+      <p id="fitNote" class="fit-note hidden"></p>
+    </section>
+
+    <!-- LOOKBOOK -->
+    <section class="panel lookbook" aria-labelledby="lookbookTitle">
+      <div class="panel-head">
+        <h2 id="lookbookTitle">Saved looks</h2>
+        <span class="count" id="lookCount"></span>
+      </div>
+      <div id="lookbookGrid" class="lookbook-grid"></div>
+    </section>
+  </main>
+
+  <dialog id="avatarModal" aria-labelledby="avatarModalTitle">
+    <form id="avatarForm">
+      <div class="dialog-head">
+        <h2 id="avatarModalTitle">Your full-body photo</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">×</button>
+      </div>
+      <p class="dialog-sub">Best results: facing the camera, head to shoes in frame, good light, hair and bag clear of your clothes.</p>
+      <label>Photo <input type="file" name="front_image" accept="image/*" required /></label>
+      <img class="file-preview hidden" alt="" />
+      <label>Name <input type="text" name="name" value="My Profile" maxlength="80" required /></label>
+      <div class="row-2">
+        <label>Height (cm) <input type="number" name="height_cm" value="170" min="50" max="260" required /></label>
+        <label>Usual fit
+          <select name="fit_preference">
+            <option>Regular</option>
+            <option>Slim</option>
+            <option>Oversized</option>
+          </select>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" data-close class="btn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Use this photo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="uploadModal" aria-labelledby="uploadModalTitle">
+    <form id="uploadForm">
+      <div class="dialog-head">
+        <h2 id="uploadModalTitle">Add clothes</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">×</button>
+      </div>
+      <p class="dialog-sub">Use a large photo that shows the whole garment, on a model or laid flat.</p>
+      <label>Photo <input type="file" name="file" accept="image/*" required /></label>
+      <img class="file-preview hidden" alt="" />
+      <label>Name <input type="text" name="title" placeholder="e.g. Baby pink cardigan" maxlength="300" required /></label>
+      <fieldset class="type-field">
+        <legend>Type</legend>
+        <label><input type="radio" name="category" value="auto" checked /><span>Detect</span></label>
+        <label><input type="radio" name="category" value="upper" /><span>Top</span></label>
+        <label><input type="radio" name="category" value="lower" /><span>Bottom</span></label>
+        <label><input type="radio" name="category" value="overall" /><span>Full</span></label>
+      </fieldset>
+      <label>Price (optional) <input type="text" name="price" placeholder="₹1,999" maxlength="40" /></label>
+      <div class="dialog-actions">
+        <button type="button" data-close class="btn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add to wardrobe</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="nameModal" aria-labelledby="nameModalTitle">
+    <form id="nameForm">
+      <div class="dialog-head">
+        <h2 id="nameModalTitle">Save this look</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">×</button>
+      </div>
+      <label>Name <input type="text" name="name" maxlength="80" required /></label>
+      <div class="dialog-actions">
+        <button type="button" data-close class="btn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
